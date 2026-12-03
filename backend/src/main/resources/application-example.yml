@@ -1,0 +1,12 @@
+# Copy this file to application-local.yml (same folder) and fill in your values.
+# application-local.yml is in .gitignore, so your password never goes to GitHub.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spices_db
+    username: postgres
+    password: CHANGE_ME
+
+app:
+  jwt:
+    # Base64 string, at least 32 bytes. Generate one: openssl rand -base64 48
+    secret: CHANGE_ME_BASE64_SECRET

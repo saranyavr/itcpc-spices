@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: spices
+  profiles:
+    default: local
+  jpa:
+    hibernate:
+      ddl-auto: validate      # tables are created by Flyway only, never by Hibernate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    expiration-minutes: 120
+  cors:
+    allowed-origins: http://localhost:4200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
