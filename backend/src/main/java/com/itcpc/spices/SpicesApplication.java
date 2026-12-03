@@ -7,5 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class SpicesApplication {
     public static void main(String[] args) {
         SpringApplication.run(SpicesApplication.class, args);
+
+        System.out.println("hello world");
+
     }
+
 }
