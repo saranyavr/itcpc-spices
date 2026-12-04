@@ -4,9 +4,9 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/spices_db
     username: postgres
-    password: CHANGE_ME
+    password: VelMurugan$3842
 
 app:
   jwt:
     # Base64 string, at least 32 bytes. Generate one: openssl rand -base64 48
-    secret: CHANGE_ME_BASE64_SECRET
+    secret: LPpTXtpWqCwxtDOJK3yuS1u/YdvLLlF70KVtnH+EZ6TtakMl3dJgw4ockfuFmm8b
