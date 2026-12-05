@@ -60,3 +60,8 @@ CREATE INDEX idx_bid_lot       ON bid (lot_id);
 CREATE INDEX idx_bid_trader    ON bid (trader_id);
 CREATE INDEX idx_visit_auction ON visit_record (auction_id);
 CREATE INDEX idx_bill_trader   ON bill (trader_id);
+
+
+
+
+
