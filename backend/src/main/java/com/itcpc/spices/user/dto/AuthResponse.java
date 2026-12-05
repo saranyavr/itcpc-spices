@@ -1,4 +1,12 @@
+
 package com.itcpc.spices.user.dto;
 
-public record AuthResponse(String token, String username, String role) {
-}
+public record AuthResponse(
+
+        String accessToken,
+        String tokenType,
+        Long userId,
+        String email,
+        String role
+
+) {}

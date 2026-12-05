@@ -1,59 +1,54 @@
+
 package com.itcpc.spices.user.service;
 
 import com.itcpc.spices.common.security.JwtUtil;
+import com.itcpc.spices.common.exception.ResourceNotFoundException;
 import com.itcpc.spices.user.dto.AuthResponse;
 import com.itcpc.spices.user.dto.LoginRequest;
-import com.itcpc.spices.user.dto.RegisterRequest;
-import com.itcpc.spices.user.entity.Role;
 import com.itcpc.spices.user.entity.User;
 import com.itcpc.spices.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class AuthService {
 
     private final AuthenticationManager authenticationManager;
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-
-    public AuthService(AuthenticationManager authenticationManager,
-                       UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtUtil jwtUtil) {
-        this.authenticationManager = authenticationManager;
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtUtil = jwtUtil;
-    }
+    private final UserRepository userRepository;
 
     public AuthResponse login(LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.username(), request.password()));
-        User user = userRepository.findByUsername(request.username()).orElseThrow();
-        return toResponse(user);
-    }
+        String identifier = request.identifier().trim();
 
-    /** Public registration always creates a TRADER. ADMIN/AUCTIONEER/OWNER are created by an admin later. */
-    public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("Username already taken");
-        }
-        User user = new User();
-        user.setName(request.name());
-        user.setUsername(request.username());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setPhone(request.phone());
-        user.setRole(Role.TRADER);
-        userRepository.save(user);
-        return toResponse(user);
-    }
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                identifier,
+                                request.password()
+                        )
+                );
 
-    private AuthResponse toResponse(User user) {
-        String token = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
-        return new AuthResponse(token, user.getUsername(), user.getRole().name());
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
+        User user = userRepository.findByUsernameIgnoreCase(userDetails.getUsername())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        String token = jwtUtil.generateToken(userDetails.getUsername(), user.getRole().name());
+
+        return new AuthResponse(
+                token,
+                "Bearer",
+                user.getUserId(),
+                user.getEmail(),
+                user.getRole().name()
+        );
     }
 }

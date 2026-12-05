@@ -29,6 +29,10 @@ springdoc 3.0.x and jjwt 0.12.x are set in `backend/pom.xml`.
 7. Swagger: http://localhost:8080/swagger-ui.html
    - `POST /api/auth/login` with `admin` / `Admin@123` (local profile only)
    - Copy the token, click **Authorize**, paste it.
+   - `POST /api/auth/register` creates a pending trader; an admin must activate the account before login.
+   - `GET /api/auth/me` returns the authenticated user and roles.
+   - `GET /api/users/{userId}` is restricted to that user or an admin.
+   - `PATCH /api/users/{userId}/status` is admin-only.
 
 Tests (no database needed): in IntelliJ right-click `src/test/java` -> Run, or `cd backend && mvn verify` if Maven is installed.
 
@@ -37,7 +41,7 @@ Tests (no database needed): in IntelliJ right-click `src/test/java` -> Run, or `
 ```
 backend/src/main/java/com/itcpc/spices/
   common/        OPEN shared module: security (JWT), config, exception handler, ApiResponse
-  user/          login, register, roles   (done in skeleton)
+  user/          auth, profiles, roles, account status
   pricing/       market price, open/close
   auction/       auctions, lots, bids, visit records
   inventory/     stock, goods tons

@@ -1,8 +1,15 @@
+
 package com.itcpc.spices.user.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-        @NotBlank String username,
-        @NotBlank String password) {
+
+        @NotBlank(message = "Email, username or phone number is required")
+        String identifier,
+
+        @NotBlank(message = "Password is required")
+        String password
+
+) {
 }

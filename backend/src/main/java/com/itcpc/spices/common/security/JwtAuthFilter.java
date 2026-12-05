@@ -36,9 +36,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (jwtUtil.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
                 try {
                     UserDetails user = userDetailsService.loadUserByUsername(jwtUtil.extractUsername(token));
-                    var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    if (user.isEnabled() && user.isAccountNonLocked()) {
+                        var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 } catch (UsernameNotFoundException ignored) {
                     // user deleted after token was issued: treat as anonymous
                 }
