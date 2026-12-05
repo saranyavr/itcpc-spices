@@ -62,11 +62,6 @@ CREATE INDEX idx_visit_auction ON visit_record (auction_id);
 CREATE INDEX idx_bill_trader   ON bill (trader_id);
 
 
-V202612041500__price_entry_add_price_date.sql
 
 
-ALTER TABLE price_entry ADD COLUMN price_date DATE NOT NULL DEFAULT CURRENT_DATE;
-ALTER TABLE price_entry ALTER COLUMN price_date DROP DEFAULT;
-ALTER TABLE price_entry ADD CONSTRAINT uq_price_entry_date UNIQUE (price_date);
-ALTER TABLE price_entry ALTER COLUMN auction_id DROP NOT NULL;
-ALTER TABLE price_entry DROP CONSTRAINT price_entry_auction_id_key;
+
