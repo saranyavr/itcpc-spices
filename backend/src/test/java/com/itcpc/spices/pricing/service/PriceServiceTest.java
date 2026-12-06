@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +32,9 @@ class PriceServiceTest {
 
     @InjectMocks
     PriceService priceService;
+
+    @Mock
+    ApplicationEventPublisher events;
 
     @Test
     void createSavesOpenPrice() {
