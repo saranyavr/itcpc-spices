@@ -1,5 +1,12 @@
 package com.itcpc.spices.common.exception;
 
+
+
+
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+
 import com.itcpc.spices.common.dto.ApiResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.slf4j.Logger;
@@ -71,5 +78,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> other(Exception ex) {
         log.error("Unexpected error", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.error("Something went wrong"));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<Void>> badParameter(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest()
+                .body(ApiResponse.error("Invalid value for '" + ex.getName() + "'. Dates must be yyyy-MM-dd"));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> unreadableBody(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest().body(ApiResponse.error("Malformed or invalid request body"));
     }
 }
