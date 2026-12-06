@@ -8,10 +8,11 @@ spring:
       ddl-auto: validate      # tables are created by Flyway only, never by Hibernate
     open-in-view: false
   flyway:
-    enabled: true
+    out-of-order: true
   jackson:
-    serialization:
-      write-dates-as-timestamps: false
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
 
 server:
   port: 8080
