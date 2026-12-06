@@ -1,11 +1,13 @@
 package com.itcpc.spices.pricing.service;
 
 import com.itcpc.spices.common.exception.ResourceNotFoundException;
+import com.itcpc.spices.pricing.PriceChangedEvent;
 import com.itcpc.spices.pricing.dto.ClosePriceRequest;
 import com.itcpc.spices.pricing.dto.CreatePriceRequest;
 import com.itcpc.spices.pricing.dto.PriceResponse;
 import com.itcpc.spices.pricing.entity.PriceEntry;
 import com.itcpc.spices.pricing.repository.PriceEntryRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +18,11 @@ import java.util.List;
 public class PriceService {
 
     private final PriceEntryRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public PriceService(PriceEntryRepository repository) {
+    public PriceService(PriceEntryRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     @Transactional
@@ -29,7 +33,9 @@ public class PriceService {
         PriceEntry entry = new PriceEntry();
         entry.setPriceDate(request.priceDate());
         entry.setOpenPrice(request.openPrice());
-        return toResponse(repository.save(entry));
+        PriceEntry saved = repository.save(entry);
+        publish(saved);
+        return toResponse(saved);
     }
 
     @Transactional
@@ -37,6 +43,7 @@ public class PriceService {
         PriceEntry entry = repository.findByPriceDate(date)
                 .orElseThrow(() -> new ResourceNotFoundException("No price found for " + date));
         entry.setClosePrice(request.closePrice());
+        publish(entry);
         return toResponse(entry);
     }
 
@@ -55,6 +62,10 @@ public class PriceService {
         return repository.findFirstByOrderByPriceDateDesc()
                 .map(this::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("No prices yet"));
+    }
+
+    private void publish(PriceEntry e) {
+        events.publishEvent(new PriceChangedEvent(e.getPriceDate(), e.getOpenPrice(), e.getClosePrice()));
     }
 
     private PriceResponse toResponse(PriceEntry e) {
