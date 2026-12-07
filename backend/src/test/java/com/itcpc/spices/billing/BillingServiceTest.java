@@ -79,11 +79,9 @@ class BillingServiceTest {
         CreateBillRequest request = new CreateBillRequest(
                 10L, 20L, new BigDecimal("125.50"));
 
-        // Act and Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> billingService.create(request)
-        );
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> billingService.create(request));
 
         verify(billRepository).existsByLotId(10L);
         verify(billRepository, never()).save(any(Bill.class));
