@@ -1,0 +1,24 @@
+export interface PriceEntry {
+  id: number;
+  priceDate: string;
+  openPrice: number;
+  closePrice: number | null;
+}
+
+export interface AppNotification {
+  id: number;
+  type: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface Auction {
+  auctionId: number;
+  lotId: number;
+  auctioneerId: number;
+  startingPrice: number;
+  currentHighestBid: number | null;
+  startTime: string;
+  endTime: string;
+  status: string;
+}
