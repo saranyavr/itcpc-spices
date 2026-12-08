@@ -35,9 +35,8 @@ export class ApiService {
   auctions() { return this.get<Auction[]>('/auctions'); }
   createAuction(body: unknown) { return this.post<Auction>('/auctions', body); }
   cancelAuction(id: number) {
-    // backend returns plain text, not JSON
-    return this.http.put(`${API_URL}/auctions/${id}/cancel`, {}, { responseType: 'text' });
-  }
+  return this.http.put(`${API_URL}/auctions/${id}/cancel`, {}, { responseType: 'text' });
+}
 
   // inventory, billing, reporting (DTO shapes: check Swagger)
   inventory() { return this.get<any[]>('/inventory'); }
