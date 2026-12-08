@@ -10,3 +10,5 @@ app:
   jwt:
     # Base64 string, at least 32 bytes. Generate one: openssl rand -base64 48
     secret: my_secret
+cors:
+  allowed-origins: http://localhost:4200
