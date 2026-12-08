@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
@@ -7,14 +7,50 @@ import { AuthService } from '../../../core/auth.service';
   selector: 'app-login',
   imports: [FormsModule],
   template: `
-    <div style="max-width: 320px; margin: 80px auto; display: grid; gap: 12px;">
-      <h2>ITCPC Spices</h2>
-      <input [(ngModel)]="identifier" placeholder="Email / username / phone" />
-      <input [(ngModel)]="password" type="password" placeholder="Password" />
-      <button (click)="submit()">Login</button>
-      @if (error) {
-        <p style="color: red">{{ error }}</p>
-      }
+    <div class="auth">
+      <section class="auth-hero">
+        <div class="brand">
+          <div class="brand-logo"><span class="ms">eco</span></div>
+          <div><b>ITCPC Spices</b><small>Cardamom Trade Platform</small></div>
+        </div>
+        <div>
+          <h1>Trade cardamom with clarity.</h1>
+          <p>Daily prices, live auctions, stock and billing, all in one place.</p>
+        </div>
+        <div class="auth-points">
+          <div><span class="ms">sell</span>Open and close prices, every day</div>
+          <div><span class="ms">gavel</span>Transparent auctions and bids</div>
+          <div><span class="ms">receipt_long</span>Instant billing and reports</div>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div>
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in to continue</p>
+          </div>
+          <label class="field">
+            <span>Email, username or phone</span>
+            <input class="input" [(ngModel)]="identifier" (keyup.enter)="submit()" autocomplete="username" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="pw">
+              <input class="input" [type]="show() ? 'text' : 'password'" [(ngModel)]="password"
+                     (keyup.enter)="submit()" autocomplete="current-password" />
+              <button type="button" (click)="show.set(!show())">
+                <span class="ms">{{ show() ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+          </label>
+          @if (error()) { <p class="form-error">{{ error() }}</p> }
+          <button class="btn btn-primary" style="justify-content:center" [disabled]="loading()" (click)="submit()">
+            @if (loading()) { <span class="spinner"></span> }
+            Sign in
+          </button>
+        </div>
+      </section>
     </div>
   `,
 })
@@ -24,13 +60,26 @@ export class Login {
 
   identifier = '';
   password = '';
-  error = '';
+  show = signal(false);
+  loading = signal(false);
+  error = signal('');
 
   submit() {
-    this.error = '';
-    this.auth.login(this.identifier, this.password).subscribe({
-      next: () => this.router.navigateByUrl('/pricing'),
-      error: () => (this.error = 'Invalid credentials'),
+    if (!this.identifier.trim() || !this.password) {
+      this.error.set('Enter your login and password');
+      return;
+    }
+    this.loading.set(true);
+    this.error.set('');
+    this.auth.login(this.identifier.trim(), this.password).subscribe({
+      next: () => this.router.navigateByUrl('/dashboard'),
+      error: (e) => {
+        this.loading.set(false);
+        this.error.set(
+          e.status === 0 ? 'Cannot reach the server. Is the backend running?'
+          : e.status === 403 ? (e.error?.message || 'Account is not active')
+          : 'Invalid credentials');
+      },
     });
   }
 }

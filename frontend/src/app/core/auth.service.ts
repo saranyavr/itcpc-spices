@@ -14,34 +14,31 @@ interface LoginResponse {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly TOKEN_KEY = 'spices_token';
-  private readonly ROLE_KEY = 'spices_role';
+  private readonly K = { token: 'spices_token', role: 'spices_role', email: 'spices_email', uid: 'spices_uid' };
 
   login(identifier: string, password: string) {
-    return this.http
-      .post<LoginResponse>(`${API_URL}/auth/login`, { identifier, password })
-      .pipe(
-        tap((res) => {
-          localStorage.setItem(this.TOKEN_KEY, res.accessToken);
-          localStorage.setItem(this.ROLE_KEY, res.role);
-        }),
-      );
+    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, { identifier, password }).pipe(
+      tap((res) => {
+        localStorage.setItem(this.K.token, res.accessToken);
+        localStorage.setItem(this.K.role, res.role);
+        localStorage.setItem(this.K.email, res.email ?? '');
+        localStorage.setItem(this.K.uid, String(res.userId ?? ''));
+      }),
+    );
   }
 
-  get token(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+  get token(): string | null { return localStorage.getItem(this.K.token); }
+  get role(): string | null { return localStorage.getItem(this.K.role); }
+  get email(): string { return localStorage.getItem(this.K.email) ?? ''; }
+  get userId(): number | null {
+    const v = localStorage.getItem(this.K.uid);
+    return v ? Number(v) : null;
   }
+  get canEdit(): boolean { return ['ADMIN', 'AUCTIONEER'].includes(this.role ?? ''); }
 
-  get role(): string | null {
-    return localStorage.getItem(this.ROLE_KEY);
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.token;
-  }
+  isLoggedIn(): boolean { return !!this.token; }
 
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.ROLE_KEY);
+    Object.values(this.K).forEach((k) => localStorage.removeItem(k));
   }
 }

@@ -7,11 +7,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
-    path: 'pricing',
+    path: '',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/pricing/price-list/price-list').then((m) => m.PriceList),
+    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
+    children: [
+      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard) },
+      { path: 'pricing', loadComponent: () => import('./features/pricing/pricing').then((m) => m.Pricing) },
+      { path: 'auctions', loadComponent: () => import('./features/auction/auctions').then((m) => m.Auctions) },
+      { path: 'inventory', loadComponent: () => import('./features/inventory/inventory').then((m) => m.Inventory) },
+      { path: 'billing', loadComponent: () => import('./features/billing/billing').then((m) => m.Billing) },
+      { path: 'reports', loadComponent: () => import('./features/reporting/reporting').then((m) => m.Reporting) },
+      { path: 'notifications', loadComponent: () => import('./features/notifications/notificatons').then((m) => m.Notifications
+    ) },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+    ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'pricing' },
-  { path: '**', redirectTo: 'pricing' },
+  { path: '**', redirectTo: '' },
 ];
