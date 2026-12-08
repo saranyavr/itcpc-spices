@@ -11,6 +11,15 @@ interface LoginResponse {
   role: string;
 }
 
+export interface RegisterBody {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  traderType: string;
+  username: string;
+  password: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -25,6 +34,10 @@ export class AuthService {
         localStorage.setItem(this.K.uid, String(res.userId ?? ''));
       }),
     );
+  }
+
+  register(body: RegisterBody) {
+    return this.http.post(`${API_URL}/auth/register`, body);
   }
 
   get token(): string | null { return localStorage.getItem(this.K.token); }

@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="auth">
       <section class="auth-hero">
@@ -49,6 +49,7 @@ import { AuthService } from '../../../core/auth.service';
             @if (loading()) { <span class="spinner"></span> }
             Sign in
           </button>
+          <p class="muted">New trader? <a routerLink="/register">Create account</a></p>
         </div>
       </section>
     </div>
