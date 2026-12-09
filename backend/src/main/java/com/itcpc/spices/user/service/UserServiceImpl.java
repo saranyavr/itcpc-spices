@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
                 .password(passwordEncoder.encode(request.password()))
                 .role(Role.TRADER)
                 .traderType(request.traderType())
-                .status(UserStatus.ACTIVE)
+                .status(UserStatus.PENDING)
                 .build();
 
         User savedUser = userRepository.save(user);

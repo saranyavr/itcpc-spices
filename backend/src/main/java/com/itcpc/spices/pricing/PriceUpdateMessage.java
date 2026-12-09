@@ -1,12 +1,9 @@
-package com.itcpc.spices.pricing.dto;
+package com.itcpc.spices.pricing;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 public record PriceUpdateMessage(
-        Long id,
-        LocalDate priceDate,
+        String priceDate,
         BigDecimal openPrice,
-        BigDecimal closePrice,
-        String type          // "PRICE_OPEN" or "PRICE_CLOSE"
+        BigDecimal closePrice
 ) {}

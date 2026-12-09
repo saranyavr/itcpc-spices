@@ -10,7 +10,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 @RequiredArgsConstructor
-public class PriceBroadCastertmp {
+public class PriceBroadCaster {
 
     private final SimpMessagingTemplate messaging;
 
