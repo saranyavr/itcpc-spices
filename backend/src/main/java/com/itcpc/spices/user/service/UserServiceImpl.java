@@ -1,5 +1,3 @@
-
-
 package com.itcpc.spices.user.service;
 
 import com.itcpc.spices.common.exception.ResourceNotFoundException;
@@ -15,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -72,6 +71,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<UserResponse> getUsers(UserStatus status) {
+
+        List<User> users = (status == null)
+                ? userRepository.findAllByOrderByUserIdDesc()
+                : userRepository.findByStatusOrderByUserIdDesc(status);
+
+        return users.stream().map(this::mapToResponse).toList();
+    }
+
+    @Override
     public UserResponse updateUserStatus(
             Long userId,
             UpdateUserStatusRequest request) {
@@ -79,6 +89,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
+
+        if (user.getRole() == Role.ADMIN) {
+            throw new IllegalArgumentException("Admin accounts cannot be blocked or deactivated");
+        }
 
         user.setStatus(request.status());
 

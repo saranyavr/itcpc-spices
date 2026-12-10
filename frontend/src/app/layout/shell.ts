@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { LivePriceService } from '../core/live.price';
 import { ToastService } from '../core/toast.service';
 
 @Component({
@@ -16,7 +17,7 @@ import { ToastService } from '../core/toast.service';
         </div>
         <div class="nav-label">Menu</div>
         <nav class="nav">
-          @for (n of nav; track n.path) {
+          @for (n of visibleNav; track n.path) {
             <a [routerLink]="n.path" routerLinkActive="active" (click)="open.set(false)">
               <span class="ms">{{ n.icon }}</span>{{ n.label }}
             </a>
@@ -56,14 +57,16 @@ export class Shell {
   auth = inject(AuthService);
   toast = inject(ToastService);
   private router = inject(Router);
+  private live = inject(LivePriceService);
 
   open = signal(false);
   today = new Date();
   initial = (this.auth.email || 'U').charAt(0).toUpperCase();
 
-  nav = [
+  nav: { path: string; icon: string; label: string; adminOnly?: boolean }[] = [
     { path: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
     { path: '/pricing', icon: 'sell', label: 'Market Prices' },
+    { path: '/users', icon: 'group', label: 'Users', adminOnly: true },
     { path: '/auctions', icon: 'gavel', label: 'Auctions' },
     { path: '/inventory', icon: 'inventory_2', label: 'Inventory' },
     { path: '/billing', icon: 'receipt_long', label: 'Billing' },
@@ -71,7 +74,16 @@ export class Shell {
     { path: '/notifications', icon: 'notifications', label: 'Alerts' },
   ];
 
+  constructor() {
+    this.live.connect();
+  }
+
+  get visibleNav() {
+    return this.nav.filter((n) => !n.adminOnly || this.auth.role === 'ADMIN');
+  }
+
   logout() {
+    this.live.disconnect();
     this.auth.logout();
     this.router.navigateByUrl('/login');
   }
