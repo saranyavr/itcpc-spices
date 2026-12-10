@@ -22,3 +22,14 @@ export interface Auction {
   endTime: string;
   status: string;
 }
+
+export interface AppUser {
+  userId: number;
+  fullName: string;
+  email: string;
+  username: string;
+  phoneNumber: string;
+  role: string;
+  traderType: string | null;
+  status: string;
+}

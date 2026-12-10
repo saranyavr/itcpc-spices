@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api.config';
 import { unwrap } from './api.util';
-import { AppNotification, Auction, PriceEntry } from './models';
+import { AppNotification, AppUser, Auction, PriceEntry } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -31,12 +31,16 @@ export class ApiService {
   // notifications
   notifications() { return this.get<AppNotification[]>('/notifications'); }
 
+  // users (admin only)
+  users(status?: string) { return this.get<AppUser[]>('/users', status ? { status } : undefined); }
+  setUserStatus(id: number, status: string) { return this.patch<AppUser>(`/users/${id}/status`, { status }); }
+
   // auctions
   auctions() { return this.get<Auction[]>('/auctions'); }
   createAuction(body: unknown) { return this.post<Auction>('/auctions', body); }
   cancelAuction(id: number) {
-  return this.http.put(`${API_URL}/auctions/${id}/cancel`, {}, { responseType: 'text' });
-}
+    return this.http.put(`${API_URL}/auctions/${id}/cancel`, {}, { responseType: 'text' });
+  }
 
   // inventory, billing, reporting (DTO shapes: check Swagger)
   inventory() { return this.get<any[]>('/inventory'); }

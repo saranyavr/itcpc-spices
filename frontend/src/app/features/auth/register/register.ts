@@ -42,7 +42,7 @@ import { AuthService } from '../../../core/auth.service';
               <span>Email</span>
               <input class="input" type="email" [(ngModel)]="email" autocomplete="email" />
             </label>
-            <label class="field">
+            <label class="field"> 
               <span>Phone number</span>
               <input class="input" type="tel" [(ngModel)]="phoneNumber" autocomplete="tel" />
             </label>
