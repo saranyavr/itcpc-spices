@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'auctions', loadComponent: () => import('./features/auction/auctions').then((m) => m.Auctions) },
       { path: 'inventory', loadComponent: () => import('./features/inventory/inventory').then((m) => m.Inventory) },
       { path: 'billing', loadComponent: () => import('./features/billing/billing').then((m) => m.Billing) },
+      { path: 'payments', loadComponent: () => import('./features/payment/payment').then((m) => m.Payment) },
       { path: 'reports', loadComponent: () => import('./features/reporting/reporting').then((m) => m.Reporting) },
       { path: 'notifications', loadComponent: () => import('./features/notifications/notificatons').then((m) => m.Notifications) },
       { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./features/users/users').then((m) => m.Users) },

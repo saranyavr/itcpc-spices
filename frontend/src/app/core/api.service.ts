@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api.config';
 import { unwrap } from './api.util';
-import { AppNotification, AppUser, Auction, PriceEntry } from './models';
+import { AppNotification, AppUser, Auction, PriceEntry, SellerWallet, Withdrawal } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -30,6 +30,11 @@ export class ApiService {
 
   // notifications
   notifications() { return this.get<AppNotification[]>('/notifications'); }
+
+  // payment / seller wallet
+  sellerWallet() { return this.get<SellerWallet>('/payment/wallet'); }
+  requestWithdrawal(amount: number) { return this.post<Withdrawal>('/payment/withdrawals', { amount }); }
+  myWithdrawals() { return this.get<Withdrawal[]>('/payment/withdrawals/my'); }
 
   // users (admin only)
   users(status?: string) { return this.get<AppUser[]>('/users', status ? { status } : undefined); }

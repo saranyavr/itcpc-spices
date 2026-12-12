@@ -33,3 +33,16 @@ export interface AppUser {
   traderType: string | null;
   status: string;
 }
+
+export interface SellerWallet {
+  sellerId: number;
+  availableBalance: number;
+}
+
+export interface Withdrawal {
+  id: number;
+  amount: number;
+  status: 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED' | string;
+  referenceId: string;
+  createdAt: string;
+}

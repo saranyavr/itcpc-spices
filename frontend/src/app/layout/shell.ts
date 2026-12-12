@@ -70,6 +70,7 @@ export class Shell {
     { path: '/auctions', icon: 'gavel', label: 'Auctions' },
     { path: '/inventory', icon: 'inventory_2', label: 'Inventory' },
     { path: '/billing', icon: 'receipt_long', label: 'Billing' },
+    { path: '/payments', icon: 'account_balance_wallet', label: 'My Wallet' },
     { path: '/reports', icon: 'analytics', label: 'Reports' },
     { path: '/notifications', icon: 'notifications', label: 'Alerts' },
   ];

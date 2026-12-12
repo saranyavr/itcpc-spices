@@ -17,15 +17,15 @@ import { AppNotification } from '../../core/models';
       <div class="card">
         @for (n of list(); track n.id) {
           <div class="alert-item">
-            <div class="bubble" [class.green]="n.type === 'PRICE_OPEN'" [class.gold]="n.type !== 'PRICE_OPEN'">
-              <span class="ms">{{ n.type === 'PRICE_OPEN' ? 'trending_up' : 'event_available' }}</span>
+            <div class="bubble" [class.green]="n.type === 'PRICE_OPEN' || n.type === 'WALLET_CREDITED' || n.type === 'WITHDRAWAL_SUCCESS'" [class.red]="n.type === 'WITHDRAWAL_FAILED'" [class.gold]="n.type === 'PRICE_CLOSE' || n.type === 'WITHDRAWAL_REQUESTED'">
+              <span class="ms">{{ iconFor(n.type) }}</span>
             </div>
             <div style="flex:1">
               <p>{{ n.message }}</p>
               <small>{{ n.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</small>
             </div>
-            <span class="badge" [class.green]="n.type === 'PRICE_OPEN'" [class.blue]="n.type !== 'PRICE_OPEN'">
-              {{ n.type === 'PRICE_OPEN' ? 'OPEN' : 'CLOSE' }}
+            <span class="badge" [class.green]="n.type === 'PRICE_OPEN' || n.type === 'WALLET_CREDITED' || n.type === 'WITHDRAWAL_SUCCESS'" [class.red]="n.type === 'WITHDRAWAL_FAILED'" [class.blue]="n.type === 'PRICE_CLOSE' || n.type === 'WITHDRAWAL_REQUESTED'">
+              {{ labelFor(n.type) }}
             </span>
           </div>
         } @empty {
@@ -38,6 +38,16 @@ import { AppNotification } from '../../core/models';
 export class Notifications {
   private api = inject(ApiService);
   list = signal<AppNotification[]>([]);
+
+  iconFor(type: string) {
+    const icons: Record<string, string> = { PRICE_OPEN: 'trending_up', PRICE_CLOSE: 'event_available', WALLET_CREDITED: 'account_balance_wallet', WITHDRAWAL_REQUESTED: 'hourglass_top', WITHDRAWAL_SUCCESS: 'check_circle', WITHDRAWAL_FAILED: 'error' };
+    return icons[type] ?? 'notifications';
+  }
+
+  labelFor(type: string) {
+    const labels: Record<string, string> = { PRICE_OPEN: 'PRICE OPEN', PRICE_CLOSE: 'PRICE CLOSE', WALLET_CREDITED: 'WALLET CREDITED', WITHDRAWAL_REQUESTED: 'WITHDRAWAL REQUESTED', WITHDRAWAL_SUCCESS: 'WITHDRAWAL SUCCESS', WITHDRAWAL_FAILED: 'WITHDRAWAL FAILED' };
+    return labels[type] ?? type.replaceAll('_', ' ');
+  }
 
   constructor() {
     interval(30000)
