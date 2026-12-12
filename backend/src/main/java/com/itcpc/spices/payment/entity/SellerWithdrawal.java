@@ -1,0 +1,4 @@
+package com.itcpc.spices.payment.entity;
+import jakarta.persistence.*; import lombok.*; import java.math.BigDecimal; import java.time.LocalDateTime;
+@Entity @Table(name="seller_withdrawal") @Getter @Setter @NoArgsConstructor
+public class SellerWithdrawal { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(name="seller_id",nullable=false) private Long sellerId; @Column(nullable=false,precision=14,scale=2) private BigDecimal amount; @Column(nullable=false,length=20) private String status; @Column(name="reference_id",nullable=false,unique=true,length=80) private String referenceId; @Column(name="razorpay_payout_id",length=80) private String razorpayPayoutId; @Column(name="failure_reason",length=500) private String failureReason; @Column(name="created_at",nullable=false) private LocalDateTime createdAt=LocalDateTime.now(); @Column(name="updated_at",nullable=false) private LocalDateTime updatedAt=LocalDateTime.now(); }

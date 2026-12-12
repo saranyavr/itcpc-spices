@@ -1,3 +1,5 @@
+
+
 package com.itcpc.spices.notification.service;
 
 import com.itcpc.spices.notification.dto.NotificationResponse;
@@ -17,9 +19,15 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<NotificationResponse> latest() {
-        return repository.findTop20ByOrderByCreatedAtDesc().stream()
-                .map(n -> new NotificationResponse(n.getId(), n.getType(), n.getMessage(), n.getCreatedAt()))
+    public List<NotificationResponse> latest(Long userId) {
+        return repository
+                .findTop20ByRecipientUserIdIsNullOrRecipientUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(n -> new NotificationResponse(
+                        n.getId(),
+                        n.getType(),
+                        n.getMessage(),
+                        n.getCreatedAt()))
                 .toList();
     }
 }

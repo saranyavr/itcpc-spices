@@ -32,9 +32,10 @@ class NotificationServiceTest {
         n.setType(NotificationType.PRICE_OPEN);
         n.setMessage("Open price for 2026-12-07: Rs 2500/kg");
         n.setCreatedAt(LocalDateTime.of(2026, 12, 7, 9, 0));
-        when(repository.findTop20ByOrderByCreatedAtDesc()).thenReturn(List.of(n));
+        when(repository.findTop20ByRecipientUserIdIsNullOrRecipientUserIdOrderByCreatedAtDesc(7L))
+                .thenReturn(List.of(n));
 
-        List<NotificationResponse> result = notificationService.latest();
+        List<NotificationResponse> result = notificationService.latest(7L);
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).type()).isEqualTo(NotificationType.PRICE_OPEN);
@@ -43,8 +44,9 @@ class NotificationServiceTest {
 
     @Test
     void latestReturnsEmptyListWhenNoNotifications() {
-        when(repository.findTop20ByOrderByCreatedAtDesc()).thenReturn(List.of());
+        when(repository.findTop20ByRecipientUserIdIsNullOrRecipientUserIdOrderByCreatedAtDesc(7L))
+                .thenReturn(List.of());
 
-        assertThat(notificationService.latest()).isEmpty();
+        assertThat(notificationService.latest(7L)).isEmpty();
     }
 }
