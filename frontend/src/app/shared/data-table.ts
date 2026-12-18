@@ -37,7 +37,7 @@ function guess(key: string, v: unknown): Col['type'] {
               @for (c of cols(); track c.key) {
                 <th [class.right]="c.type === 'money' || c.type === 'number'">{{ c.label }}</th>
               }
-              @if (actionLabel()) { <th></th> }
+              @if (actionLabel() || action2Label()) { <th></th> }
             </tr>
           </thead>
           <tbody>
@@ -55,9 +55,12 @@ function guess(key: string, v: unknown): Col['type'] {
                     }
                   </td>
                 }
-                @if (actionLabel()) {
+                @if (actionLabel() || action2Label()) {
                   <td class="right">
-                    @if (actionVisible()(r)) {
+                    @if (action2Label() && action2Visible()(r)) {
+                      <button class="btn btn-sm btn-primary" (click)="action2.emit(r)">{{ action2Label() }}</button>
+                    }
+                    @if (actionLabel() && actionVisible()(r)) {
                       <button class="btn btn-sm btn-ghost" (click)="action.emit(r)">{{ actionLabel() }}</button>
                     }
                   </td>
@@ -79,6 +82,9 @@ export class DataTable {
   actionLabel = input<string | null>(null);
   actionVisible = input<(r: any) => boolean>(() => true);
   action = output<any>();
+  action2Label = input<string | null>(null);
+  action2Visible = input<(r: any) => boolean>(() => true);
+  action2 = output<any>();
   cls = badgeClass;
 
   cols = computed<Col[]>(() => {

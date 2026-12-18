@@ -33,3 +33,60 @@ export interface AppUser {
   traderType: string | null;
   status: string;
 }
+
+export interface Wallet {
+  sellerId: number;
+  balancePaise: number;
+  balance: number;
+  currency: string;
+  updatedAt: string | null;
+}
+
+export type WalletTxType = 'PAYMENT_CREDIT' | 'REFUND_REVERSAL' | 'PAYOUT' | 'WITHDRAWAL' | 'WITHDRAWAL_REVERSAL';
+
+export interface WalletTransaction {
+  id: number;
+  type: WalletTxType;
+  amountPaise: number;
+  balanceAfterPaise: number;
+  paymentId: number | null;
+  reference: string;
+  description: string | null;
+  createdAt: string;
+}
+
+export interface PayoutBody {
+  amountPaise: number;
+  reference: string;
+  note?: string;
+}
+
+export interface PayoutAccount {
+  configured: boolean;
+  method: 'BANK' | 'UPI' | null;
+  accountHolder: string | null;
+  destination: string | null;
+  payoutsEnabled: boolean;
+  minWithdrawalPaise: number;
+}
+
+export interface PayoutAccountBody {
+  method: 'BANK' | 'UPI';
+  accountHolder: string;
+  accountNumber?: string;
+  ifsc?: string;
+  upiId?: string;
+}
+
+export interface Withdrawal {
+  id: number;
+  sellerId: number;
+  amountPaise: number;
+  status: 'PENDING' | 'PROCESSING' | 'PROCESSED' | 'FAILED' | 'REVERSED';
+  method: string;
+  destination: string;
+  utr: string | null;
+  failureReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

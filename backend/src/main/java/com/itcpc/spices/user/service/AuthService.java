@@ -48,7 +48,8 @@ public class AuthService {
                 "Bearer",
                 user.getUserId(),
                 user.getEmail(),
-                user.getRole().name()
+                user.getRole().name(),
+                user.getTraderType() == null ? null : user.getTraderType().name()
         );
     }
 }

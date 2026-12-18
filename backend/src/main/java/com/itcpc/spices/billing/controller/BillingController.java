@@ -6,6 +6,7 @@ import com.itcpc.spices.billing.dto.UpdateBillStatusRequest;
 import com.itcpc.spices.billing.service.BillingService;
 import com.itcpc.spices.common.dto.ApiResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,6 +45,7 @@ public class BillingController {
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<BillResponse> updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateBillStatusRequest request) {

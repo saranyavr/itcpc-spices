@@ -9,6 +9,7 @@ interface LoginResponse {
   userId: number;
   email: string;
   role: string;
+  traderType?: string | null;
 }
 
 export interface RegisterBody {
@@ -23,7 +24,7 @@ export interface RegisterBody {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly K = { token: 'spices_token', role: 'spices_role', email: 'spices_email', uid: 'spices_uid' };
+  private readonly K = { token: 'spices_token', role: 'spices_role', email: 'spices_email', uid: 'spices_uid', trader: 'spices_trader' };
 
   login(identifier: string, password: string) {
     return this.http.post<LoginResponse>(`${API_URL}/auth/login`, { identifier, password }).pipe(
@@ -32,6 +33,7 @@ export class AuthService {
         localStorage.setItem(this.K.role, res.role);
         localStorage.setItem(this.K.email, res.email ?? '');
         localStorage.setItem(this.K.uid, String(res.userId ?? ''));
+        localStorage.setItem(this.K.trader, res.traderType ?? '');
       }),
     );
   }
@@ -46,6 +48,14 @@ export class AuthService {
   get userId(): number | null {
     const v = localStorage.getItem(this.K.uid);
     return v ? Number(v) : null;
+  }
+  get isAdmin(): boolean { return this.role === 'ADMIN'; }
+  get traderType(): string { return localStorage.getItem(this.K.trader) ?? ''; }
+  /** Seller = OWNER, or a TRADER who registered as SELLER or BOTH. */
+  get isSeller(): boolean {
+    const role = (this.role ?? '').toUpperCase().replace(/^ROLE_/, '');
+    const type = this.traderType.toUpperCase();
+    return role === 'OWNER' || role === 'SELLER' || (role === 'TRADER' && ['SELLER', 'BOTH'].includes(type));
   }
   get canEdit(): boolean { return ['ADMIN', 'AUCTIONEER'].includes(this.role ?? ''); }
 

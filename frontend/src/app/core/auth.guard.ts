@@ -13,3 +13,9 @@ export const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.role === 'ADMIN' ? true : router.createUrlTree(['/dashboard']);
 };
+
+export const ownerGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isSeller ? true : router.createUrlTree(['/dashboard']);
+};

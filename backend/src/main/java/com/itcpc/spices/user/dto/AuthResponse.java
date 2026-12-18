@@ -7,6 +7,7 @@ public record AuthResponse(
         String tokenType,
         Long userId,
         String email,
-        String role
+        String role,
+        String traderType
 
 ) {}

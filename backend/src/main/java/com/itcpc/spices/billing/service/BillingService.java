@@ -29,6 +29,7 @@ public class BillingService {
         Bill bill = new Bill();
         bill.setLotId(request.lotId());
         bill.setTraderId(request.traderId());
+        bill.setSellerId(request.sellerId());
         bill.setTotalAmount(request.totalAmount());
         bill.setStatus(BillStatus.UNPAID);
         return BillResponse.from(billRepository.save(bill));

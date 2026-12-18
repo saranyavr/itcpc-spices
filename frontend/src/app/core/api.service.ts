@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api.config';
 import { unwrap } from './api.util';
-import { AppNotification, AppUser, Auction, PriceEntry } from './models';
+import { AppNotification, AppUser, Auction, PayoutAccount, PayoutAccountBody, PayoutBody, PriceEntry, Wallet, WalletTransaction, Withdrawal } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -50,4 +50,30 @@ export class ApiService {
   setBillStatus(id: number, status: string) { return this.patch<any>(`/billing/${id}/status`, { status }); }
   reports() { return this.get<any[]>('/reporting'); }
   createReport(body: unknown) { return this.post<any>('/reporting', body); }
+
+  // wallet: seller (OWNER) sees only their own
+  myWallet() { return this.get<Wallet>('/wallet/me'); }
+  myWalletTransactions(page = 0, size = 20) {
+    return this.get<WalletTransaction[]>('/wallet/me/transactions', { page: String(page), size: String(size) });
+  }
+
+  // seller cash-out: bank / UPI, withdraw (automatic payout), history
+  payoutAccount() { return this.get<PayoutAccount>('/wallet/me/payout-account'); }
+  savePayoutAccount(body: PayoutAccountBody) { return this.put<PayoutAccount>('/wallet/me/payout-account', body); }
+  withdraw(amountPaise: number) { return this.post<Withdrawal>('/wallet/me/withdrawals', { amountPaise }); }
+  myWithdrawals(page = 0, size = 10) {
+    return this.get<Withdrawal[]>('/wallet/me/withdrawals', { page: String(page), size: String(size) });
+  }
+
+  // wallet: admin watches all withdrawals
+  allWithdrawals(page = 0, size = 15) {
+    return this.get<Withdrawal[]>('/wallet/withdrawals', { page: String(page), size: String(size) });
+  }
+
+  // wallet: admin, any seller
+  sellerWallet(sellerId: number) { return this.get<Wallet>(`/wallet/seller/${sellerId}`); }
+  sellerWalletTransactions(sellerId: number, page = 0, size = 20) {
+    return this.get<WalletTransaction[]>(`/wallet/seller/${sellerId}/transactions`, { page: String(page), size: String(size) });
+  }
+  recordPayout(sellerId: number, body: PayoutBody) { return this.post<Wallet>(`/wallet/seller/${sellerId}/payouts`, body); }
 }

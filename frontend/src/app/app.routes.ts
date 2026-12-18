@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, adminGuard } from './core/auth.guard';
+import { authGuard, adminGuard, ownerGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -22,6 +22,7 @@ export const routes: Routes = [
       { path: 'billing', loadComponent: () => import('./features/billing/billing').then((m) => m.Billing) },
       { path: 'reports', loadComponent: () => import('./features/reporting/reporting').then((m) => m.Reporting) },
       { path: 'notifications', loadComponent: () => import('./features/notifications/notificatons').then((m) => m.Notifications) },
+      { path: 'wallet', canActivate: [ownerGuard], loadComponent: () => import('./features/wallet/wallet').then((m) => m.MyWallet) },
       { path: 'users', canActivate: [adminGuard], loadComponent: () => import('./features/users/users').then((m) => m.Users) },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],

@@ -63,13 +63,14 @@ export class Shell {
   today = new Date();
   initial = (this.auth.email || 'U').charAt(0).toUpperCase();
 
-  nav: { path: string; icon: string; label: string; adminOnly?: boolean }[] = [
+  nav: { path: string; icon: string; label: string; adminOnly?: boolean; roles?: string[]; sellerOnly?: boolean }[] = [
     { path: '/dashboard', icon: 'dashboard', label: 'Dashboard' },
     { path: '/pricing', icon: 'sell', label: 'Market Prices' },
     { path: '/users', icon: 'group', label: 'Users', adminOnly: true },
     { path: '/auctions', icon: 'gavel', label: 'Auctions' },
     { path: '/inventory', icon: 'inventory_2', label: 'Inventory' },
     { path: '/billing', icon: 'receipt_long', label: 'Billing' },
+    { path: '/wallet', icon: 'account_balance_wallet', label: 'Wallet', sellerOnly: true },
     { path: '/reports', icon: 'analytics', label: 'Reports' },
     { path: '/notifications', icon: 'notifications', label: 'Alerts' },
   ];
@@ -79,7 +80,10 @@ export class Shell {
   }
 
   get visibleNav() {
-    return this.nav.filter((n) => !n.adminOnly || this.auth.role === 'ADMIN');
+    return this.nav.filter(
+      (n) => (!n.adminOnly || this.auth.role === 'ADMIN') && (!n.roles || n.roles.includes(this.auth.role ?? '')) &&
+        (!n.sellerOnly || this.auth.isSeller),
+    );
   }
 
   logout() {

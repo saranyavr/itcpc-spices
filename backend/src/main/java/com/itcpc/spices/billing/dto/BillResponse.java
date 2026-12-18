@@ -10,6 +10,7 @@ public record BillResponse(
         Long id,
         Long lotId,
         Long traderId,
+        Long sellerId,
         BigDecimal totalAmount,
         BillStatus status,
         LocalDateTime createdAt) {
@@ -19,6 +20,7 @@ public record BillResponse(
                 bill.getId(),
                 bill.getLotId(),
                 bill.getTraderId(),
+                bill.getSellerId(),
                 bill.getTotalAmount(),
                 bill.getStatus(),
                 bill.getCreatedAt());

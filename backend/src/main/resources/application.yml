@@ -28,3 +28,22 @@ management:
     web:
       exposure:
         include: health
+
+payment:
+  gateway:
+    # Overridden by application-local.yml on your machine. Docker / prod set these env vars.
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+
+payout:
+  gateway:
+    # disabled (default: withdraw button off) | mock (local testing, NO real money) | razorpayx
+    provider: ${PAYOUT_PROVIDER:disabled}
+    key-id: ${RAZORPAYX_KEY_ID:${RAZORPAY_KEY_ID:}}
+    key-secret: ${RAZORPAYX_KEY_SECRET:${RAZORPAY_KEY_SECRET:}}
+    account-number: ${RAZORPAYX_ACCOUNT_NUMBER:}
+    webhook-secret: ${RAZORPAYX_WEBHOOK_SECRET:}
+    base-url: ${RAZORPAYX_BASE_URL:https://api.razorpay.com}
+    min-withdrawal-paise: ${PAYOUT_MIN_PAISE:10000}

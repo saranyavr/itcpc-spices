@@ -28,9 +28,9 @@ export function addDays(d: Date, n: number): Date {
 
 export function badgeClass(v: unknown): string {
   const s = String(v ?? '').toUpperCase();
-  if (['ACTIVE', 'LIVE', 'PAID', 'COMPLETED', 'AVAILABLE', 'PRICE_OPEN', 'APPROVED', 'IN_STOCK'].includes(s)) return 'green';
-  if (['SCHEDULED', 'PENDING', 'UNPAID', 'PARTIAL', 'LOW_STOCK', 'RESERVED'].includes(s)) return 'amber';
-  if (['CANCELLED', 'BLOCKED', 'FAILED', 'OUT_OF_STOCK', 'REJECTED'].includes(s)) return 'red';
+  if (['ACTIVE', 'LIVE', 'PAID', 'COMPLETED', 'AVAILABLE', 'PRICE_OPEN', 'APPROVED', 'IN_STOCK', 'PROCESSED'].includes(s)) return 'green';
+  if (['SCHEDULED', 'PENDING', 'UNPAID', 'PARTIAL', 'LOW_STOCK', 'RESERVED', 'PROCESSING'].includes(s)) return 'amber';
+  if (['CANCELLED', 'BLOCKED', 'FAILED', 'OUT_OF_STOCK', 'REJECTED', 'REVERSED'].includes(s)) return 'red';
   if (['PRICE_CLOSE', 'DAILY', 'WEEKLY', 'MONTHLY'].includes(s)) return 'blue';
   return 'gray';
 }

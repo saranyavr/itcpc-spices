@@ -1,14 +1,16 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { errMsg } from '../../core/api.util';
 import { ToastService } from '../../core/toast.service';
 import { DataTable } from '../../shared/data-table';
 import { Field, FormModal } from '../../shared/form-modal';
+import { PayModal } from '../payment/pay-modal';
 
 @Component({
   selector: 'app-billing',
-  imports: [DecimalPipe, DataTable, FormModal],
+  imports: [DecimalPipe, DataTable, FormModal, PayModal],
   template: `
     <section class="page">
       <div class="page-head">
@@ -24,9 +26,15 @@ import { Field, FormModal } from '../../shared/form-modal';
 
       <div class="card">
         <app-data-table [rows]="rows()" emptyText="No bills yet"
-          actionLabel="Mark paid" [actionVisible]="canPay" (action)="markPaid($event)" />
+          actionLabel="Mark paid" [actionVisible]="canMarkPaid" (action)="markPaid($event)"
+          action2Label="Pay online" [action2Visible]="canPay" (action2)="payOnline($event)" />
       </div>
     </section>
+
+    @if (paying(); as p) {
+      <app-pay-modal [billId]="p.id" [amountHint]="p.amount"
+        (completed)="load()" (closed)="paying.set(null)" />
+    }
 
     @if (creating()) {
       <app-form-modal title="Create bill" submitLabel="Create" [fields]="fields" [busy]="busy()"
@@ -37,6 +45,7 @@ import { Field, FormModal } from '../../shared/form-modal';
 export class Billing implements OnInit {
   private api = inject(ApiService);
   private toast = inject(ToastService);
+  auth = inject(AuthService);
 
   rows = signal<any[]>([]);
   creating = signal(false);
@@ -44,13 +53,17 @@ export class Billing implements OnInit {
 
   unpaid = computed(() => this.rows().filter((b) => String(b.status).toUpperCase() === 'UNPAID').length);
   total = computed(() => this.rows().reduce((s, b) => s + Number(b.totalAmount ?? b.amount ?? 0), 0));
+  paying = signal<{ id: number; amount: number | null } | null>(null);
   canPay = (r: any) => String(r.status).toUpperCase() === 'UNPAID';
+  // manual override stays for staff only
+  canMarkPaid = (r: any) => this.canPay(r) && this.auth.canEdit;
 
-  // TODO: match these keys with Swagger -> CreateBillRequest
+  // Matches backend CreateBillRequest. sellerId decides whose wallet is credited when the trader pays.
   fields: Field[] = [
-    { key: 'auctionId', label: 'Auction ID', type: 'number', required: true },
-    { key: 'buyerId', label: 'Buyer (user) ID', type: 'number', required: true },
-    { key: 'amount', label: 'Amount (Rs)', type: 'number', required: true },
+    { key: 'lotId', label: 'Lot ID', type: 'number', required: true },
+    { key: 'traderId', label: 'Trader (buyer) user ID', type: 'number', required: true },
+    { key: 'sellerId', label: 'Seller (owner) user ID', type: 'number', required: true, placeholder: 'Wallet of this seller is credited' },
+    { key: 'totalAmount', label: 'Amount (Rs)', type: 'number', required: true },
   ];
 
   ngOnInit() { this.load(); }
@@ -68,6 +81,11 @@ export class Billing implements OnInit {
       next: () => { this.busy.set(false); this.creating.set(false); this.toast.ok('Bill created'); this.load(); },
       error: (e) => { this.busy.set(false); this.toast.err(errMsg(e, 'Could not create bill')); },
     });
+  }
+
+  payOnline(r: any) {
+    const amount = Number(r.totalAmount ?? r.amount);
+    this.paying.set({ id: Number(r.billId ?? r.id), amount: Number.isFinite(amount) ? amount : null });
   }
 
   markPaid(r: any) {

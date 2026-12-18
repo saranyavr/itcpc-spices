@@ -33,6 +33,10 @@ public class Bill {
     @Column(name = "trader_id", nullable = false)
     private Long traderId;
 
+    /** The seller (OWNER) who is paid out of this bill. Null only for bills created before wallets existed. */
+    @Column(name = "seller_id")
+    private Long sellerId;
+
     @Column(name = "total_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal totalAmount;
 

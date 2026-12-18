@@ -1,0 +1,9 @@
+# secrets: never commit these
+.env
+src/main/resources/application-local.yml
+
+# build / IDE / OS
+target/
+.idea/
+*.iml
+.DS_Store

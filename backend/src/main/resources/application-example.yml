@@ -12,3 +12,19 @@ app:
     secret: my_secret
 cors:
   allowed-origins: http://localhost:4200
+
+payment:
+  gateway:
+    key-id: rzp_test_xxxxxxxxxxxx
+    key-secret: your_razorpay_key_secret
+    webhook-secret: your_razorpay_webhook_secret
+    base-url: https://api.razorpay.com
+
+payout:
+  gateway:
+    provider: mock            # disabled | mock | razorpayx
+    key-id: rzp_test_xxxxxxxxxxxx
+    key-secret: your_razorpayx_key_secret
+    account-number: your_razorpayx_account_number
+    webhook-secret: your_razorpayx_payout_webhook_secret
+    min-withdrawal-paise: 10000
