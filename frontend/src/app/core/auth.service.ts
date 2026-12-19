@@ -38,6 +38,14 @@ export class AuthService {
     );
   }
 
+  forgotPassword(identifier: string) {
+    return this.http.post(`${API_URL}/auth/forgot-password`, { identifier });
+  }
+
+  resetPassword(body: { identifier: string; otp: string; newPassword: string }) {
+    return this.http.post(`${API_URL}/auth/reset-password`, body);
+  }
+
   register(body: RegisterBody) {
     return this.http.post(`${API_URL}/auth/register`, body);
   }
@@ -45,6 +53,7 @@ export class AuthService {
   get token(): string | null { return localStorage.getItem(this.K.token); }
   get role(): string | null { return localStorage.getItem(this.K.role); }
   get email(): string { return localStorage.getItem(this.K.email) ?? ''; }
+  setEmail(v: string) { localStorage.setItem(this.K.email, v ?? ''); }
   get userId(): number | null {
     const v = localStorage.getItem(this.K.uid);
     return v ? Number(v) : null;

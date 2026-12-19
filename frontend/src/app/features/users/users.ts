@@ -23,11 +23,12 @@ import { ToastService } from '../../core/toast.service';
           <div class="table-wrap">
             <table class="table">
               <thead>
-                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Type</th><th>Status</th><th></th></tr>
+                <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Type</th><th>Status</th><th></th></tr>
               </thead>
               <tbody>
                 @for (u of rows(); track u.userId) {
                   <tr>
+                    <td>{{ u.userId }}</td>
                     <td><b>{{ u.fullName }}</b><br /><small class="muted">{{ u.username }}</small></td>
                     <td>{{ u.email }}</td>
                     <td>{{ u.phoneNumber }}</td>

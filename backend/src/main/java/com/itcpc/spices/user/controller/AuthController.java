@@ -3,10 +3,13 @@ package com.itcpc.spices.user.controller;
 
 import com.itcpc.spices.common.dto.ApiResponse;
 import com.itcpc.spices.user.dto.AuthResponse;
+import com.itcpc.spices.user.dto.ForgotPasswordRequest;
 import com.itcpc.spices.user.dto.LoginRequest;
 import com.itcpc.spices.user.dto.RegisterRequest;
+import com.itcpc.spices.user.dto.ResetPasswordRequest;
 import com.itcpc.spices.user.dto.UserResponse;
 import com.itcpc.spices.user.service.AuthService;
+import com.itcpc.spices.user.service.PasswordResetService;
 import com.itcpc.spices.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserService userService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(
@@ -41,6 +45,20 @@ public class AuthController {
         AuthResponse response = authService.login(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, String>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestOtp(request.identifier());
+        return ResponseEntity.ok(Map.of("message", "If the account exists, an OTP has been sent"));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.identifier(), request.otp(), request.newPassword());
+        return ResponseEntity.ok(Map.of("message", "Password updated. You can sign in now"));
     }
 
     @GetMapping("/me")

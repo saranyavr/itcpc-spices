@@ -1,6 +1,8 @@
 package com.itcpc.spices.user.controller;
 
 import com.itcpc.spices.common.exception.ResourceNotFoundException;
+import com.itcpc.spices.user.dto.ChangePasswordRequest;
+import com.itcpc.spices.user.dto.UpdateProfileRequest;
 import com.itcpc.spices.user.dto.UpdateUserStatusRequest;
 import com.itcpc.spices.user.dto.UserResponse;
 import com.itcpc.spices.user.entity.UserStatus;
@@ -15,6 +17,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -29,6 +32,28 @@ public class UserController {
             @RequestParam(required = false) UserStatus status) {
         return ResponseEntity.ok(userService.getUsers(status));
     }
+
+    /** Logged-in user's own profile (any role). */
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> me(@AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(userService.getByUsername(principal.getUsername()));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserResponse> updateMe(
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        return ResponseEntity.ok(userService.updateProfile(principal.getUsername(), request));
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<Map<String, String>> changePassword(
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(principal.getUsername(), request);
+        return ResponseEntity.ok(Map.of("message", "Password changed"));
+    }
+
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUserById(
             @PathVariable @Positive Long userId,

@@ -65,8 +65,26 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> dataConflict(DataIntegrityViolationException ex) {
+        Throwable root = ex.getMostSpecificCause();
+        String state = root instanceof java.sql.SQLException sql ? sql.getSQLState() : null;
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class)
+                .warn("Database constraint violation (SQLState {}): {}", state, root.getMessage());
+
+        // Postgres SQLState: 23505 unique, 23503 foreign key, 23502 not null
+        if ("23503".equals(state)) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Related record not found. Check the IDs you entered (lot, user, bill)"));
+        }
+        if ("23502".equals(state)) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("A required value is missing"));
+        }
+        if ("23505".equals(state)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ApiResponse.error("A record with these details already exists"));
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("A record with these details already exists"));
+                .body(ApiResponse.error("Could not save: the data conflicts with existing records"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

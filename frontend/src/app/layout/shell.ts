@@ -23,10 +23,18 @@ import { ToastService } from '../core/toast.service';
             </a>
           }
         </nav>
-        <div class="sidebar-foot">
-          <div class="avatar">{{ initial }}</div>
-          <div class="who"><b>{{ auth.email || 'User' }}</b><small>{{ auth.role }}</small></div>
-          <button class="icon-btn" title="Logout" (click)="logout()"><span class="ms">logout</span></button>
+        <div class="sidebar-foot-wrap">
+          @if (menu()) {
+            <div class="user-menu">
+              <a routerLink="/profile" (click)="menu.set(false); open.set(false)"><span class="ms">person</span>Profile</a>
+              <button type="button" (click)="logout()"><span class="ms">logout</span>Logout</button>
+            </div>
+          }
+          <div class="sidebar-foot" style="cursor:pointer" (click)="menu.set(!menu())">
+            <div class="avatar">{{ initial }}</div>
+            <div class="who"><b>{{ auth.email || 'User' }}</b><small>{{ auth.role }}</small></div>
+            <span class="ms">expand_less</span>
+          </div>
         </div>
       </aside>
       <div class="scrim" [class.show]="open()" (click)="open.set(false)"></div>
@@ -60,6 +68,7 @@ export class Shell {
   private live = inject(LivePriceService);
 
   open = signal(false);
+  menu = signal(false);
   today = new Date();
   initial = (this.auth.email || 'U').charAt(0).toUpperCase();
 

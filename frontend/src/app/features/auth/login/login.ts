@@ -44,6 +44,7 @@ import { AuthService } from '../../../core/auth.service';
               </button>
             </div>
           </label>
+          <a routerLink="/forgot-password" style="align-self:flex-end;font-size:13px">Forgot password?</a>
           @if (error()) { <p class="form-error">{{ error() }}</p> }
           <button class="btn btn-primary" style="justify-content:center" [disabled]="loading()" (click)="submit()">
             @if (loading()) { <span class="spinner"></span> }

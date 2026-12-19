@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { errMsg } from '../../core/api.util';
 import { PayoutAccount, Wallet, WalletTransaction, Withdrawal } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -34,6 +35,13 @@ const PAGE_SIZE = 20;
           <div>
             <small>Last activity</small>
             <b style="font-size:15px">{{ wallet()?.updatedAt ? (wallet()!.updatedAt | date: 'dd MMM, hh:mm a') : '—' }}</b>
+          </div>
+        </div>
+        <div class="card stat">
+          <div class="bubble blue"><span class="ms">badge</span></div>
+          <div>
+            <small>Your seller ID (use this in bills)</small>
+            <b>{{ auth.userId ?? '—' }}</b>
           </div>
         </div>
       </div>
@@ -100,6 +108,7 @@ const PAGE_SIZE = 20;
   `,
 })
 export class MyWallet implements OnInit {
+  auth = inject(AuthService);
   private api = inject(ApiService);
   private toast = inject(ToastService);
 

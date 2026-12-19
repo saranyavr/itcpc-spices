@@ -18,6 +18,12 @@ server:
   port: 8080
 
 app:
+  otp:
+    sender: ${OTP_SENDER:log}          # log = print OTP in console (dev) | email = send by SMTP
+    email-from: ${OTP_EMAIL_FROM:}
+    expiry-minutes: 10
+    max-attempts: 5
+    resend-seconds: 60
   jwt:
     expiration-minutes: 120
   cors:

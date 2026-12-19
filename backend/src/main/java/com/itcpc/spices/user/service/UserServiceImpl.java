@@ -1,7 +1,9 @@
 package com.itcpc.spices.user.service;
 
 import com.itcpc.spices.common.exception.ResourceNotFoundException;
+import com.itcpc.spices.user.dto.ChangePasswordRequest;
 import com.itcpc.spices.user.dto.RegisterRequest;
+import com.itcpc.spices.user.dto.UpdateProfileRequest;
 import com.itcpc.spices.user.dto.UpdateUserStatusRequest;
 import com.itcpc.spices.user.dto.UserResponse;
 import com.itcpc.spices.user.entity.Role;
@@ -68,6 +70,57 @@ public class UserServiceImpl implements UserService {
                         new ResourceNotFoundException("User not found"));
 
         return mapToResponse(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponse getByUsername(String username) {
+        return mapToResponse(findByUsername(username));
+    }
+
+    @Override
+    public UserResponse updateProfile(String username, UpdateProfileRequest request) {
+
+        User user = findByUsername(username);
+
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String phoneNumber = request.phoneNumber().trim();
+
+        if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
+        if (!phoneNumber.equals(user.getPhoneNumber()) && userRepository.existsByPhoneNumber(phoneNumber)) {
+            throw new IllegalArgumentException("Phone number already exists");
+        }
+
+        user.setFullName(request.fullName().trim());
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+
+        return mapToResponse(userRepository.save(user));
+    }
+
+    @Override
+    public void changePassword(String username, ChangePasswordRequest request) {
+
+        User user = findByUsername(username);
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+
+        if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("New password must be different from the current password");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
+
+    private User findByUsername(String username) {
+        return userRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     @Override

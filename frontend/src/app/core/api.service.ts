@@ -31,6 +31,12 @@ export class ApiService {
   // notifications
   notifications() { return this.get<AppNotification[]>('/notifications'); }
 
+  // own profile (all roles)
+  me() { return this.get<AppUser>('/users/me'); }
+  updateMe(body: { fullName: string; email: string; phoneNumber: string }) { return this.put<AppUser>('/users/me', body); }
+
+  changePassword(body: { currentPassword: string; newPassword: string }) { return this.put<{ message: string }>('/users/me/password', body); }
+
   // users (admin only)
   users(status?: string) { return this.get<AppUser[]>('/users', status ? { status } : undefined); }
   setUserStatus(id: number, status: string) { return this.patch<AppUser>(`/users/${id}/status`, { status }); }
